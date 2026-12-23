@@ -24,6 +24,10 @@ message Conversation {
   int64 msgDestructTime = 15;
   int64 latestMsgDestructTime = 16;
   bool isMsgDestruct = 17;
+  bool isManuallyUnread = 18;
+  int64 markedUnreadSeq = 19;
+  string markedUnreadMsgID = 20;
+  int64 markedUnreadAt = 21;
 }
 
 message ConversationReq {
@@ -77,6 +81,10 @@ message ConversationElem {
   int64 unreadCount = 3;
   bool IsPinned = 4;
   MsgInfo msgInfo = 5;
+  bool isManuallyUnread = 6;
+  int64 markedUnreadSeq = 7;
+  string markedUnreadMsgID = 8;
+  int64 markedUnreadAt = 9;
 }
 
 message MsgInfo {
@@ -304,6 +312,25 @@ message DeleteConversationsReq {
 }
 message DeleteConversationsResp {}
 
+
+message MarkConversationAsUnreadReq {
+  string userID = 1;
+  string conversationID = 2;
+  int64 seq = 3;
+  string clientMsgID = 4;
+}
+
+message MarkConversationAsUnreadResp {}
+
+message ClearConversationUnreadMarkReq {
+  string userID = 1;
+  string conversationID = 2;
+  // >0 only clears a mark created no later than this server timestamp (used by read cross-service call).
+  int64 maxMarkedUnreadAt = 3;
+}
+
+message ClearConversationUnreadMarkResp {}
+
 service conversation {
   rpc GetConversation(GetConversationReq) returns (GetConversationResp);
   rpc GetSortedConversationList(GetSortedConversationListReq) returns (GetSortedConversationListResp);
@@ -331,4 +358,6 @@ service conversation {
   rpc ClearUserConversationMsg(ClearUserConversationMsgReq) returns (ClearUserConversationMsgResp);
   rpc UpdateConversationsByUser(UpdateConversationsByUserReq) returns (UpdateConversationsByUserResp);
   rpc DeleteConversations(DeleteConversationsReq) returns (DeleteConversationsResp);
+  rpc MarkConversationAsUnread(MarkConversationAsUnreadReq) returns (MarkConversationAsUnreadResp);
+  rpc ClearConversationUnreadMark(ClearConversationUnreadMarkReq) returns (ClearConversationUnreadMarkResp);
 }
